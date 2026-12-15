@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>FastCopyGUI</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>App.ico</ApplicationIcon>
+    <Product>FastCopyGUI</Product>
+    <Description>ファイルとフォルダーのコピー・移動・削除</Description>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Transfer/Transfer.csproj" />
+    <Resource Include="App.ico"/>
+    <InternalsVisibleTo Include="Inputs"/>
+    <Using Include="System.IO"/>
+  </ItemGroup>
+</Project>

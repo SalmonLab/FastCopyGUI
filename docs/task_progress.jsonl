@@ -1,0 +1,36 @@
+{"utc":"2026-12-15T06:58:42Z","plan":"FC1","revision":1,"task":"T1","state":"intake","mode":"foreground","planner":"planner","branch":"master","baseline":"unborn, empty directory","confirmed":"既定はごみ箱、完全削除は明示選択"}
+{"utc":"2026-12-15T06:59:30Z","task":"T1","state":"implementation","owner":"worker (parent)","planner":"P0 received","goal":"混在入力、全件探索前の実処理、進捗・見込み、個別復旧、削除方法の確認"}
+{"utc":"2026-12-15T07:03:06Z","task":"T1","state":"self_review_only","evidence":"recycle-probe.txt","result":"合成フォルダーをごみ箱から復元し子の内容を照合"}
+{"utc":"2026-12-15T07:11:54Z","task":"T1","state":"self_review_only","evidence":"checks-large-initial.txt","result":"19 passed, 0 failed"}
+{"utc":"2026-12-15T07:18:25Z","task":"T1","state":"self_review_only","evidence":"build-first.txt","result":"Release build, 0 errors, 0 warnings"}
+{"utc":"2026-12-15T07:20:59Z","task":"T1","state":"remediation","evidence":"first-small.png","result":"150% 表示の最小幅で開始ボタンの下側が隠れた。高さ別に余白と表示を調整"}
+{"utc":"2026-12-15T07:25:41Z","task":"T1","state":"self_review_only","evidence":["desktop-first.txt","desktop-operations.txt","desktop-operations-recovery.txt"],"result":"小画面を含む実機 7 件とごみ箱復元を確認。入力経路により対象の情報が異なったため場所に統一"}
+{"utc":"2026-12-15T07:30:40Z","task":"T1","state":"self_review_only","evidence":"desktop-retry-extra.txt","result":"選択した失敗だけの再試行と 3 通りの同名処理に合格"}
+{"utc":"2026-12-15T07:31:42Z","task":"T1","state":"self_review_only","evidence":"desktop-cross.txt","result":"C と D の NTFS 間を専用の合成データで往復。内容・代替ストリーム・移動元の消失を照合。外部の試験用空フォルダーを除去"}
+{"utc":"2026-12-15T07:33:27Z","task":"T1","state":"remediation","reviewer":"safety_review","evidence":["independent-safety/ProbeResults.txt","checks-safety-before.txt"],"result":"V1 要修正。同じ宛先を使う移動の再試行、削除の再試行時の差し替え、配下のスキップ数を 3 試験で再現"}
+{"utc":"2026-12-15T07:34:41Z","task":"T1","state":"self_review_only","evidence":"checks-safety-after.txt","result":"衝突時の別名、元のファイル ID と時刻等の照合、集計説明を追加。19 件合格。V2 を別担当に依頼"}
+{"utc":"2026-12-15T07:37:35Z","task":"T1","state":"remediation","evidence":"inputs-first.txt","result":"入力試験側で ResourceAssembly の設定に失敗。WPF のリソース URI を明示して再検査"}
+{"utc":"2026-12-15T07:38:34Z","task":"T1","state":"independent_review","evidence":"independent-safety/ProbeV2Results.txt","result":"V2 エンジンで 5/5 件合格。最終ビルドの対象は再検査する","reviewer":"safety_review"}
+{"utc":"2026-12-15T07:39:18Z","task":"T1","state":"self_review_only","evidence":"inputs-event.txt","result":"混在ドロップ・貼り付け形式・仮想化・CSV の入力検査 8 件合格"}
+{"utc":"2026-12-15T07:46:26Z","task":"T1","state":"self_review_only","evidence":"checks-packed.txt","result":"先読みのメモリー圧縮後の大量試験 23 件合格。列挙中に必ず処理できるかを単独フォルダーでも制御して追加検査"}
+{"utc":"2026-12-15T07:56:04Z","task":"T1","state":"self_review_only","evidence":["rc1-build.txt","rc1-quick.txt","rc1-inputs.txt","rc1-publish.txt"],"result":"単一フォルダー内で探索を止める 3 操作と無効宛先も含む 23 件、入力 8 件合格、警告・エラー 0。単体 win-x64 EXE を作成"}
+{"utc":"2026-12-15T08:00:19Z","task":"T1","state":"self_review_only","evidence":["rc1-desktop.txt","rc1-recovery.txt"],"result":"RC1 実行版の UI 13 件、ごみ箱復元を照合。入れ替わった項目の削除拒否、同名移動再試行、途中中止と退避、C・D 間の往復と追加ストリームを含む"}
+{"utc":"2026-12-15T08:02:08Z","task":"T1","state":"self_review_only","evidence":["rc1-large.txt","rc1-engine-id.txt"],"result":"公開用ライブラリで 27 件合格。完全削除が開始時点で探索済みだった回もあり、処理側の先頭取り出しを優先する検査を追加"}
+{"utc":"2026-12-15T08:04:50Z","task":"T1","state":"remediation","evidence":"checks-interruption-before.txt","result":"未処理の再試行項目の脱落、処理側が停止した際の探索の先行、削除直前のファイル差し替えの 3 件を再現"}
+{"utc":"2026-12-15T08:06:41Z","task":"T1","state":"self_review_only","evidence":"checks-interruption-after.txt","result":"未処理項目の復旧、先頭の引き渡し、ファイルハンドルを使った対象の照合と削除を実装。修正前に失敗した 3 件を含む 26 件合格"}
+{"utc":"2026-12-15T08:10:13Z","task":"T1","state":"self_review_only","evidence":["rc2-build.txt","rc2-quick.txt","rc2-inputs.txt","rc2-publish.txt"],"result":"RC2 で先頭の引き渡し、再試行の中止、移動と完全削除の差し替えを含む 28 件合格。入力 9 件合格。Release 警告・エラー 0。単一 EXE を再発行"}
+{"utc":"2026-12-15T08:12:45Z","task":"T1","state":"self_review_only","evidence":["rc2-engine-id.txt","rc2-large.txt"],"result":"発行版ライブラリを使い 32/32 合格。各 1 万ファイルのコピー・移動・完全削除いずれも探索終了前に初回処理を完了"}
+{"utc":"2026-12-15T08:13:17Z","task":"T1","state":"self_review_only","evidence":["rc2-desktop.txt","rc2-recovery.txt","rc2-images"],"result":"RC2 の単一 EXE で 14/14 合格。2,400 件の再試行を中止し残り 2,202 件だけで復帰。ドライブ間の往復とごみ箱復元も照合"}
+{"utc":"2026-12-15T08:14:57Z","task":"T1","state":"independent_review","evidence":["rc2-pair-build.txt","rc2-pair-desktop.txt","rc2-pair-recovery.txt"],"result":"独立検証 V3 を開始。実装側は別途、単独ファイルとフォルダーを混ぜたごみ箱への移動と両方の復元を実行","reviewer":"safety_review"}
+{"utc":"2026-12-15T08:18:46Z","task":"T1","state":"self_review_only","evidence":"rc2-eta-inputs-tests.txt","result":"探索中の暫定予測と一時停止・処理終了の切り替えを含む入力・画面 12 件合格"}
+{"utc":"2026-12-15T08:19:48Z","task":"T1","state":"remediation","evidence":"checks-root-before.txt","result":"先頭フォルダーの理由説明不足、後順の衝突、親がファイルの宛先を 3 件で再現"}
+{"utc":"2026-12-15T08:20:47Z","task":"T1","state":"self_review_only","evidence":"checks-root-after.txt","result":"選択順に依存しない宛先フォルダー検査と説明を追加。既存ファイルの保護・正常項目の続行・別名で再試行まで含め 30 件合格"}
+{"utc":"2026-12-15T08:20:54Z","task":"T1","state":"independent_review","evidence":["independent-safety/V3/Desktop.txt","independent-safety/V3/ProbeV3Failure.txt","independent-safety/V3/ProbeV3RootAndNested.txt","independent-safety/V3/GUIFirstRootExpanded.txt"],"result":"RC2 は GUI 12 件と安全性の判定を通過。先頭フォルダーの旧集計検査で失敗し、走査順と未処理の説明を要修正と判定。修正を含む次版で再判定する","reviewer":"safety_review"}
+{"utc":"2026-12-15T08:22:35Z","task":"T1","state":"self_review_only","evidence":["rc3-build.txt","rc3-quick.txt","rc3-inputs.txt","rc3-publish.txt"],"result":"RC3 のビルドは警告・エラー 0 件。基本試験 30 件と入力・画面表示の 12 件に合格。単体 EXE に発行"}
+{"utc":"2026-12-15T08:24:25Z","task":"T1","state":"self_review_only","evidence":["rc3-manifest.json","rc3-engine-id.txt","rc3-large.txt"],"result":"配布用ライブラリで大量試験込み 34 件合格。各 1 万ファイルの先頭完了はコピー 11 ms、移動 7 ms、完全削除 27 ms。すべて探索中"}
+{"utc":"2026-12-15T08:24:52Z","task":"T1","state":"self_review_only","evidence":["rc3-desktop.txt","rc3-recovery.txt","rc3-images"],"result":"配布 EXE の画面で 15 件合格。フォルダーの衝突理由と別名再試行、2,400 件中残り 2,272 件だけを再試行。C・D 間の往復と混在 2 項目のごみ箱復元を照合"}
+{"utc":"2026-12-15T08:26:06Z","task":"T1","state":"independent_review","evidence":["independent-safety/V4/Versions.txt"],"result":"別担当が RC3 での独立再検査を開始。配布物、衝突時の先頭・後順・入れ子、保護と復帰を再確認","reviewer":"safety_review"}
+{"utc":"2026-12-15T08:28:01Z","task":"T1","state":"self_review_only","evidence":["rc3-manifest.json","rc3-engine-id.txt","rc3-images/desktop-compact.png"],"result":"配布 EXE の SHA-256、PE の x64 GUI 形式、入力 42 ファイルの一致、150% 表示、試験件数・時間と記録の整合を確認"}
+{"utc":"2026-12-15T08:28:51Z","task":"T1","state":"independent_review","evidence":"independent-safety/V4/Desktop.txt","result":"RC3 の別担当による再起動とローカル GUI 試験 13 件合格","reviewer":"safety_review"}
+{"utc":"2026-12-15T08:30:51Z","task":"T1","state":"independent_pass","evidence":["independent-safety/V4/Versions.txt","independent-safety/V4/Desktop.txt","independent-safety/V4/ProbeV4.txt","independent-safety/V4/GUIRootNested.txt"],"result":"V4 判定合格。実行版 13/13、独自検査 17 項目、独自の GUI 検査 4 項目。旧誤例と修正後を比較し、保全・復旧も確認","reviewer":"safety_review"}
+{"utc":"2026-12-15T08:31:05Z","plan":"FC1","revision":1,"milestone":"M1","task":"T1","state":"verified","evidence":["rc3-images","rc3-manifest.json","rc3-desktop.txt","rc3-large.txt","rc3-recovery.txt","rc3-inputs.txt"],"result":"T1 の全条件と M1・FC1 の実機統合条件を配布物で照合。ローカル確定と納品対象の同一性確認に進む。利用者本人の評価は含まない"}

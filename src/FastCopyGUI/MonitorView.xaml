@@ -1,0 +1,158 @@
+<UserControl x:Class="FastCopyGUI.MonitorView"
+    xmlns:local="clr-namespace:FastCopyGUI"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid x:Name="Layout" Margin="24,16,24,17">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border x:Name="Top" Style="{StaticResource Surface}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <DockPanel>
+                    <TextBlock x:Name="Percent" DockPanel.Dock="Right" FontSize="22" FontWeight="SemiBold"
+                        Foreground="{StaticResource Blue}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="Summary" FontSize="20" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"
+                        VerticalAlignment="Center"/>
+                </DockPanel>
+                <ProgressBar x:Name="Bar" Grid.Row="1" Height="10" Margin="0,14,0,10" BorderThickness="0" Maximum="1"
+                    Background="#E1EAF8" Foreground="{StaticResource Blue}" AutomationProperties.Name="全体の進捗"/>
+                <DockPanel Grid.Row="2">
+                    <TextBlock x:Name="Volume" DockPanel.Dock="Right" Style="{StaticResource Note}"/>
+                    <TextBlock x:Name="Count" Style="{StaticResource Note}" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+                <UniformGrid x:Name="Rates" Grid.Row="3" Rows="1" Margin="0,18,0,17">
+                    <StackPanel>
+                        <TextBlock Text="経過時間" Style="{StaticResource Note}"/>
+                        <TextBlock x:Name="Elapsed" Style="{StaticResource Figure}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock x:Name="SpeedLabel" Text="平均速度" Style="{StaticResource Note}"/>
+                        <TextBlock x:Name="Speed" Style="{StaticResource Figure}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock x:Name="EtaLabel" Text="残り時間" Style="{StaticResource Note}"/>
+                        <TextBlock x:Name="Eta" Style="{StaticResource Figure}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock x:Name="FinishLabel" Text="完了予定" Style="{StaticResource Note}"/>
+                        <TextBlock x:Name="Finish" Style="{StaticResource Figure}"/>
+                    </StackPanel>
+                </UniformGrid>
+                <Border x:Name="Stats" Grid.Row="4" Background="{StaticResource Paper}" CornerRadius="7" Padding="15,10">
+                    <UniformGrid Rows="1">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="成功" Style="{StaticResource Note}"/>
+                            <TextBlock x:Name="Success" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Green}" Margin="12,0,0,0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="スキップ" Style="{StaticResource Note}"/>
+                            <TextBlock x:Name="Skips" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Amber}" Margin="12,0,0,0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="失敗" Style="{StaticResource Note}"/>
+                            <TextBlock x:Name="Failures" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Red}" Margin="12,0,0,0"/>
+                        </StackPanel>
+                    </UniformGrid>
+                </Border>
+            </Grid>
+        </Border>
+        <Border x:Name="Bottom" Grid.Row="1" Margin="0,14,0,0" Style="{StaticResource Surface}">
+            <Grid>
+                <Grid x:Name="Active" SizeChanged="ActivitySizeChanged">
+                    <Grid.RowDefinitions>
+                        <RowDefinition/><RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="CurrentLabel" Text="処理中の項目" Style="{StaticResource Note}"/>
+                        <TextBlock x:Name="CurrentName" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
+                        <TextBlock x:Name="CurrentPath" Style="{StaticResource Note}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
+                        <DockPanel x:Name="FileMeter" Margin="0,12,0,0">
+                            <TextBlock x:Name="FilePercent" DockPanel.Dock="Right" Margin="12,0,0,0" Style="{StaticResource Note}"/>
+                            <ProgressBar x:Name="FileBar" Height="5" Maximum="1" BorderThickness="0" VerticalAlignment="Center"
+                                Background="#DFE8F5" Foreground="{StaticResource Blue}" AutomationProperties.Name="ファイルの転送率"/>
+                        </DockPanel>
+                        <StackPanel x:Name="Chart" Margin="0,16,0,0" Visibility="Collapsed">
+                            <DockPanel Margin="0,0,0,6">
+                                <TextBlock x:Name="CurrentSpeed" DockPanel.Dock="Right" Foreground="{StaticResource Blue}" FontWeight="SemiBold"/>
+                                <TextBlock Text="速度の推移（直近 30 秒）" Style="{StaticResource Note}"/>
+                            </DockPanel>
+                            <local:SpeedHistory x:Name="History" Height="58" ClipToBounds="True"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" x:Name="Message" TextWrapping="Wrap" Style="{StaticResource Note}" Margin="0,12,0,0"/>
+                </Grid>
+                <Grid x:Name="Problems" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Margin="0,0,0,8">
+                        <Button x:Name="Export" DockPanel.Dock="Right" Content="CSV に保存" Click="ExportClick"/>
+                        <Button x:Name="CopyPaths" DockPanel.Dock="Right" Margin="0,0,8,0" Content="パスをコピー" Click="CopyPathsClick"
+                            ToolTip="選んだ項目のパスをコピー。未選択なら全件。"/>
+                        <TextBlock x:Name="IssueLabel" Text="未処理の項目" Style="{StaticResource Title}" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+                    </DockPanel>
+                    <ListBox Grid.Row="1" x:Name="Details" SelectionChanged="Highlight" AutomationProperties.Name="失敗とスキップ">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="85"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Status}" FontWeight="SemiBold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{StaticResource Red}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Status}" Value="スキップ">
+                                                        <Setter Property="Foreground" Value="{StaticResource Amber}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Source}" ToolTip="{Binding Source}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Reason}" TextWrapping="Wrap" Style="{StaticResource Note}" Margin="0,3,0,0"/>
+                                        <TextBlock Text="{Binding Target, StringFormat=→ {0}}" ToolTip="{Binding Target}" TextTrimming="CharacterEllipsis">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Note}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Target}" Value="{x:Null}">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <DockPanel Grid.Row="2" Margin="0,9,0,0">
+                        <Button x:Name="Retry" Click="RetryClick" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="失敗を再試行"/>
+                        <ComboBox x:Name="Policy" Width="158" DockPanel.Dock="Right" Height="34" Margin="0,0,10,0"
+                            VerticalContentAlignment="Center" AutomationProperties.Name="再試行時の同名処理">
+                            <ComboBoxItem Content="スキップ"/><ComboBoxItem Content="別名で両方残す"/><ComboBoxItem Content="上書き"/>
+                        </ComboBox>
+                        <TextBlock x:Name="RetryHelp" Style="{StaticResource Note}" TextWrapping="Wrap" Margin="0,0,10,0"/>
+                    </DockPanel>
+                </Grid>
+            </Grid>
+        </Border>
+        <DockPanel Grid.Row="2" Margin="0,15,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" x:Name="InProgress">
+                <Button x:Name="Cancel" Content="中止" Foreground="{StaticResource Red}" Margin="0,0,10,0" Click="CancelClick" MinWidth="93"/>
+                <Button x:Name="Pause" Content="一時停止" Style="{StaticResource Primary}" Click="PauseClick" MinWidth="140"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" x:Name="After" Visibility="Collapsed" Orientation="Horizontal">
+                <Button x:Name="OpenOutput" Content="宛先を開く" Click="OpenOutputClick" Margin="0,0,10,0"/>
+                <Button x:Name="Back" Content="対象を編集" Click="BackClick" Margin="0,0,10,0"/>
+                <Button x:Name="New" Content="新しい操作" Click="NewClick" Style="{StaticResource Primary}"/>
+            </StackPanel>
+            <TextBlock x:Name="Footer" TextTrimming="CharacterEllipsis" Style="{StaticResource Note}" Margin="0,0,14,0"/>
+        </DockPanel>
+    </Grid>
+</UserControl>

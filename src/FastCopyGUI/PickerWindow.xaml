@@ -1,0 +1,47 @@
+<Window x:Class="FastCopyGUI.PickerWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Style="{StaticResource Window}" Title="ファイルとフォルダーを選択" Width="823" Height="568"
+    MinWidth="655" MinHeight="440" WindowStartupLocation="CenterOwner"
+    PreviewKeyDown="KeyPressed" Closed="PickerClosed">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,12">
+            <Button x:Name="Up" Click="GoUp" Padding="11,0" ToolTip="上のフォルダー（Alt+↑）" AutomationProperties.Name="上のフォルダー">
+                <TextBlock Style="{StaticResource Icon}" Text="&#xE74A;" Margin="0"/>
+            </Button>
+            <Button DockPanel.Dock="Right" Click="GoTo" Content="表示"/>
+            <TextBox Margin="8,0" x:Name="Location" AutomationProperties.Name="フォルダーの場所" KeyDown="LocationKey"/>
+        </DockPanel>
+        <DockPanel Grid.Row="1" Margin="0,0,0,12">
+            <ComboBox x:Name="Drives" MinWidth="88" SelectionChanged="DriveChanged" VerticalContentAlignment="Center"
+                Margin="0,0,10,0" ToolTip="ドライブを開く" AutomationProperties.Name="ドライブ"/>
+            <Button Content="デスクトップ" Margin="0,0,6,0" Click="Desktop"/>
+            <Button Content="ドキュメント" Margin="0,0,6,0" Click="Documents"/>
+            <Button Content="ホーム" Click="Home"/>
+            <Button x:Name="ChooseCurrent" Content="このフォルダーを追加" Click="ChooseFolder" HorizontalAlignment="Right"/>
+        </DockPanel>
+        <Border Grid.Row="2" Style="{StaticResource Surface}" Padding="9">
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+                <DockPanel Margin="10,2,10,8">
+                    <TextBlock Text="Ctrl / Shift キーでファイルとフォルダーをまとめて選べます" Style="{StaticResource Note}"/>
+                    <TextBlock x:Name="Count" HorizontalAlignment="Right" Style="{StaticResource Note}"/>
+                </DockPanel>
+                <ListBox Grid.Row="1" x:Name="Files" ItemTemplate="{StaticResource FileRow}" SelectionChanged="Picked"
+                    MouseDoubleClick="DoubleClicked" KeyDown="FilesKey" AutomationProperties.Name="ファイルとフォルダー"/>
+                <TextBlock x:Name="Message" Grid.Row="1" Style="{StaticResource Note}" HorizontalAlignment="Center"
+                    TextWrapping="Wrap" Margin="20" IsHitTestVisible="False"/>
+            </Grid>
+        </Border>
+        <DockPanel Grid.Row="3" Margin="0,14,0,0">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                <Button Content="キャンセル" IsCancel="True" Margin="0,0,10,0"/>
+                <Button x:Name="AddSelected" Click="Accept" Content="選択を追加" IsEnabled="False" Style="{StaticResource Primary}"/>
+            </StackPanel>
+            <TextBlock x:Name="Hint" Style="{StaticResource Note}" Margin="2,0,10,0" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+    </Grid>
+</Window>

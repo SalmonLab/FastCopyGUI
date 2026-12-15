@@ -1,0 +1,198 @@
+<Window x:Class="FastCopyGUI.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:FastCopyGUI"
+    Style="{StaticResource Window}" Title="FastCopyGUI" Width="924" Height="732"
+    MinWidth="744" MinHeight="560" WindowStartupLocation="CenterScreen"
+    AllowDrop="True" PreviewDragOver="DragPreview" PreviewDrop="Dropped"
+    PreviewKeyDown="KeyboardShortcut" Closing="WindowClosing">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Border x:Name="Header" Background="White" Padding="26,13" BorderThickness="0,0,0,1" BorderBrush="{StaticResource Line}">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                    <Border Background="{StaticResource Paper}" Padding="10,5" CornerRadius="12"
+                            VerticalAlignment="Center" Margin="0,0,10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="StateDot" Fill="#8B9BB3" Width="7" Height="7" Margin="0,0,7,0"/>
+                            <TextBlock x:Name="StateText" Text="待機中" Style="{StaticResource Note}"/>
+                        </StackPanel>
+                    </Border>
+                    <Button x:Name="Help" Style="{StaticResource Subtle}" Click="ShowHelp" ToolTip="使い方（F1）"
+                            AutomationProperties.Name="使い方">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE897;"/>
+                            <TextBlock Text="使い方"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Viewbox Width="33" Height="33">
+                        <Canvas Width="64" Height="64">
+                            <Rectangle Height="64" Width="64" RadiusX="15" RadiusY="15">
+                                <Rectangle.Fill>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint=".55,1">
+                                        <GradientStop Color="#2476FF" Offset="0"/><GradientStop Color="#2245C8" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Rectangle.Fill>
+                            </Rectangle>
+                            <Path Fill="#B9DBFF" Data="M10,20 L22,20 32,32 22,44 10,44 20,32 Z"/>
+                            <Path Fill="White" Data="M27,15 L40,15 55,32 40,49 27,49 42,32 Z"/>
+                        </Canvas>
+                    </Viewbox>
+                    <TextBlock Text="FastCopyGUI" FontSize="22" FontWeight="SemiBold" Margin="11,0,0,1" VerticalAlignment="Center"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="Body">
+            <Grid MinHeight="435" Height="{Binding ViewportHeight, ElementName=Body}">
+                <Grid x:Name="Editor" Margin="24,16,24,17">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Border Style="{StaticResource Surface}" Padding="4" Margin="0,0,0,14">
+                        <UniformGrid Rows="1">
+                            <RadioButton x:Name="CopyMode" Style="{StaticResource Mode}" GroupName="Job" IsChecked="True"
+                                Checked="ModeChanged" AutomationProperties.Name="コピー">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE8C8;" FontSize="18"/>
+                                    <TextBlock Text="コピー"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="MoveMode" Style="{StaticResource Mode}" GroupName="Job"
+                                Checked="ModeChanged" AutomationProperties.Name="移動">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Stroke="{Binding Foreground, ElementName=MoveMode}" StrokeThickness="1.7" Margin="0,0,9,0"
+                                        VerticalAlignment="Center" Data="M7,3 L2,3 2,19 7,19 M12,5 L18,11 12,17 M6,11 L18,11"/>
+                                    <TextBlock Text="移動"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="DeleteMode" Style="{StaticResource Mode}" GroupName="Job" Tag="Remove"
+                                Checked="ModeChanged" AutomationProperties.Name="削除">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" FontSize="18"/>
+                                    <TextBlock Text="削除"/>
+                                </StackPanel>
+                            </RadioButton>
+                        </UniformGrid>
+                    </Border>
+                    <Border Grid.Row="1" Style="{StaticResource Surface}">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+                            <DockPanel Margin="0,0,0,13">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button x:Name="Remove" Content="選択を外す" Click="RemoveClick" Style="{StaticResource Subtle}"
+                                        ToolTip="一覧から外す（Delete キー）。ファイルは消えません。"/>
+                                    <Button x:Name="Clear" Content="クリア" Click="ClearClick" Style="{StaticResource Subtle}" Margin="0,0,9,0"/>
+                                    <Button x:Name="Paste" Click="PasteClick" Margin="0,0,8,0" ToolTip="エクスプローラーから貼り付け（Ctrl+V）"
+                                        AutomationProperties.Name="貼り付け">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE77F;"/>
+                                            <TextBlock Text="貼り付け"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="Add" Click="AddClick" Style="{StaticResource Add}" ToolTip="ファイルとフォルダーをまとめて選択（Ctrl+O）"
+                                        AutomationProperties.Name="追加">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="14"/>
+                                            <TextBlock Text="追加"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="対象" Style="{StaticResource Title}"/>
+                                    <TextBlock x:Name="Total" Text="0 件" Margin="10,0,0,0" FontWeight="SemiBold"
+                                               Foreground="{StaticResource Blue}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <Grid Grid.Row="1" x:Name="DropTarget" Background="White">
+                                <ListBox x:Name="Sources" ItemTemplate="{StaticResource FileRow}" Visibility="Collapsed"
+                                    SelectionChanged="SelectionChanged" AutomationProperties.Name="対象一覧"/>
+                                <Grid x:Name="Empty" Background="#F8FAFF" Cursor="Hand" MouseLeftButtonUp="EmptyClick">
+                                    <Rectangle Stroke="#A6BEEB" RadiusX="9" RadiusY="9" StrokeDashArray="5 4" StrokeThickness="1.2"/>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <Viewbox Width="78" Height="61" Margin="0,0,0,12" x:Name="DropArt">
+                                            <Canvas Width="84" Height="66">
+                                                <Path Fill="#A5C7FF" Data="M5,14 Q5,8 11,8 L29,8 Q32,8 34,11 L40,17 L72,17 Q78,17 78,23 L78,52 L5,52 Z"/>
+                                                <Path Fill="#FFFFFF" Stroke="#7FA9ED" StrokeThickness="1.6"
+                                                      Data="M25,6 Q25,3 29,3 L53,3 L65,15 L65,48 L25,48 Z"/>
+                                                <Path Fill="#D5E7FF" Stroke="#7FA9ED" StrokeThickness="1.5" Data="M53,3 L53,15 L65,15"/>
+                                                <Path Stroke="#86AEF4" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M33,14 L45,14 M33,20 L54,20"/>
+                                                <Path Fill="#528AF0" Data="M3,30 Q3,25 8,25 L74,25 Q80,25 79,31 L75,55 Q74,60 69,60 L13,60 Q8,60 7,55 Z"/>
+                                                <Ellipse Width="27" Height="27" Canvas.Left="56" Canvas.Top="38" Fill="#2159C9" Stroke="White" StrokeThickness="2.4"/>
+                                                <Path Stroke="White" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M69.5,46 L69.5,57 M64,51.5 L75,51.5"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                        <TextBlock HorizontalAlignment="Center" FontSize="17" FontWeight="SemiBold"
+                                            Text="ファイルとフォルダーをここにドロップ"/>
+                                        <TextBlock x:Name="DropHint" HorizontalAlignment="Center" Style="{StaticResource Note}"
+                                            Text="クリックして選択、または Ctrl + V で貼り付け" Margin="0,6,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Border x:Name="DragCover" Background="#E6EBF2FF" BorderThickness="2" BorderBrush="{StaticResource Blue}"
+                                    IsHitTestVisible="False" CornerRadius="8" Visibility="Collapsed">
+                                    <TextBlock Text="ドロップして対象に追加" HorizontalAlignment="Center" Style="{StaticResource Title}" Foreground="{StaticResource Blue}"/>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                    <Border Grid.Row="2" Style="{StaticResource Surface}" Margin="0,14,0,0">
+                        <Grid x:Name="Options">
+                            <Grid x:Name="TransferOptions">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="111"/><ColumnDefinition/><ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                <TextBlock x:Name="DestinationTitle" Text="コピー先" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <Grid Grid.Column="1" Margin="0,0,10,0" x:Name="DestinationBox" Background="Transparent">
+                                    <TextBox x:Name="Destination" TextChanged="DestinationChanged" MinHeight="38"
+                                        AutomationProperties.Name="宛先フォルダー" ToolTip="宛先フォルダーのパスを入力、またはフォルダーをドロップ"/>
+                                    <TextBlock x:Name="Placeholder" IsHitTestVisible="False" Margin="13,0,0,0"
+                                        Text="フォルダーをドロップ、またはパスを入力" Style="{StaticResource Note}"/>
+                                </Grid>
+                                <Button Grid.Column="2" x:Name="Browse" Click="BrowseClick" MinWidth="92" AutomationProperties.Name="参照">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Stroke="{StaticResource Ink}" StrokeThickness="1.3" Margin="0,0,8,0" VerticalAlignment="Center"
+                                              Data="M1,2 L7,2 9,5 17,5 17,15 1,15 Z M1,7 L17,7"/>
+                                        <TextBlock Text="参照"/>
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock Grid.Row="1" Text="同名ファイル" FontWeight="SemiBold" Margin="0,19,0,5"/>
+                                <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,19,0,5">
+                                    <RadioButton x:Name="Skip" Content="スキップ" GroupName="Policy" IsChecked="True" Checked="OptionChanged"/>
+                                    <RadioButton x:Name="Both" Content="別名で両方残す" GroupName="Policy" Checked="OptionChanged"/>
+                                    <RadioButton x:Name="Replace" Content="上書き" GroupName="Policy" Checked="OptionChanged"/>
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel x:Name="DeleteOptions" Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <TextBlock Text="削除方法" Width="111" FontWeight="SemiBold"/>
+                                    <RadioButton x:Name="Recycle" Content="ごみ箱へ移動" IsChecked="True" GroupName="Disposal" Checked="OptionChanged"/>
+                                    <RadioButton x:Name="Permanent" Content="完全削除" Foreground="{StaticResource Red}" GroupName="Disposal" Checked="OptionChanged"/>
+                                </StackPanel>
+                                <TextBlock x:Name="DeleteNote" TextWrapping="Wrap" Margin="111,13,0,4" Style="{StaticResource Note}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <DockPanel Grid.Row="3" Margin="1,16,0,0">
+                        <Button x:Name="Start" Click="StartClick" Style="{StaticResource Primary}" MinWidth="181" Height="46"
+                            DockPanel.Dock="Right" AutomationProperties.Name="実行">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="StartTitle" Text="コピーを開始"/>
+                                <TextBlock x:Name="StartIcon" Style="{StaticResource Icon}" Text="&#xE72A;" Margin="14,0,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock x:Name="Guide" Style="{StaticResource Note}" TextWrapping="Wrap" Margin="0,0,16,0" MaxHeight="48"/>
+                    </DockPanel>
+                </Grid>
+                <local:MonitorView x:Name="Monitor" Visibility="Collapsed"/>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Window>
